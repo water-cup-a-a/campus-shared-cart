@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园共享推车 · 快递搬运代步</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1d4ed8; --bg:#f4f7fc; --card:#ffffff;
+    --text:#1f2937; --muted:#6b7280; --line:#e5eaf2; --green:#16a34a; --red:#dc2626;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  nav{
+    position:sticky; top:0; z-index:10; background:var(--card);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;}
+  .brand-badge{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .nav-tag{font-size:13px;color:var(--muted);}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px;}
+  .hero{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border-radius:var(--radius);padding:28px 26px;margin-bottom:22px;}
+  .hero h1{font-size:23px;margin-bottom:8px;}
+  .hero p{font-size:15px;opacity:.95;max-width:640px;}
+  .hero .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+  .chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 13px;font-size:13px;}
+  section{margin-bottom:26px;}
+  .sec-title{font-size:18px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .sec-title .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media (max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;}
+  .card h3{font-size:16px;}
+  .card .desc{font-size:13px;color:var(--muted);}
+  .counts{display:flex;gap:18px;margin-top:4px;}
+  .count{display:flex;flex-direction:column;}
+  .count .num{font-size:22px;font-weight:700;}
+  .count .lab{font-size:12px;color:var(--muted);}
+  .free{color:var(--green);}
+  .occ{color:var(--muted);}
+  .btn{border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;}
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-primary:hover{background:var(--blue-dark);}
+  .btn-primary:disabled{background:#c7d2e5;cursor:not-allowed;}
+  .btn-ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);}
+  .btn-row{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap;}
+  .record{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;}
+  .record-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .record-title{font-weight:600;font-size:15px;}
+  .badge{font-size:12px;border-radius:999px;padding:3px 10px;}
+  .badge-borrowing{background:#ecfdf5;color:var(--green);border:1px solid #bbf7d0;}
+  .badge-returned{background:#f3f4f6;color:var(--muted);border:1px solid var(--line);}
+  .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:14px;}
+  .meta span{display:inline-flex;gap:5px;}
+  select{font-family:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--text);}
+  .note-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
+  .note-list ul{padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 0;}
+  .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:820px){.rule-grid{grid-template-columns:1fr;}}
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;}
+  .toast.show{opacity:.95;}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 0;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-badge">推</span><span>校园共享推车</span></div>
+    <span class="nav-tag">快递点 ↔ 宿舍区 · 就近借还</span>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>大件、多件快递，一趟推回宿舍</h1>
+    <p>页面集中展示各还车点的空闲推车数量，选就近点位借用，用完停回定点并留下归还记录；不需要认识车主，也不必在群聊之间询问车辆去向。</p>
+    <div class="chips">
+      <span class="chip">查看附近空闲车辆</span>
+      <span class="chip">选车 · 借用 · 归还三步完成</span>
+      <span class="chip">借用与归还记录留痕</span>
+    </div>
+  </div>
+
+  <!-- ===== 视图：附近还车点 ===== -->
+  <section id="points">
+    <div class="sec-title"><span class="dot"></span>附近还车点</div>
+    <div class="grid" id="pointGrid"></div>
+  </section>
+
+  <!-- ===== 视图：我的借用记录 ===== -->
+  <section id="records">
+    <div class="sec-title"><span class="dot"></span>我的借用记录</div>
+    <div id="recordList"></div>
+  </section>
+
+  <!-- ===== 视图：使用规则与已知限制 ===== -->
+  <section class="rule-grid">
+    <div class="note-list">
+      <div class="sec-title" style="margin-bottom:10px;"><span class="dot"></span>使用规则</div>
+      <ul>
+        <li>借用后请将推车用于校园快递搬运，用完停回指定还车点，不要长时间占用。</li>
+        <li>推车配备雨罩与安全剪刀，使用后请放回车上原位。</li>
+        <li>请勿将推车带出校园，或挪作私人长途托运。</li>
+        <li>发现车辆损坏、配件缺失，请在记录中备注或联系现场管理员处理。</li>
+      </ul>
+    </div>
+    <div class="note-list">
+      <div class="sec-title" style="margin-bottom:10px;"><span class="dot"></span>已知限制（本阶段不做）</div>
+      <ul>
+        <li>暂不支持跨校区借用。</li>
+        <li>暂不支持提前预约车辆。</li>
+        <li>暂不接入在线支付、押金与计费闭环。</li>
+        <li>暂不提供车辆上门配送。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>校园共享推车 · 课程项目演示页面 · 数据保存在本机浏览器</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'trolley_app_v1';
+
+  var SEED = [
+    {id:'p1', name:'校园快递点（南门）', desc:'快递驿站门前取件区', total:6, free:4},
+    {id:'p2', name:'北区宿舍区',       desc:'北区宿舍楼下还车点', total:5, free:3},
+    {id:'p3', name:'西区生活区',       desc:'西区生活超市旁还车点', total:4, free:2}
+  ];
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){ var data = JSON.parse(raw); if(data.points && data.records) return data; }
+    }catch(e){}
+    return { points: JSON.parse(JSON.stringify(SEED)), records: [] };
+  }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  var state = load();
+
+  function fmtTime(ts){
+    if(!ts) return '—';
+    var d = new Date(ts);
+    function pad(n){return n<10?'0'+n:''+n;}
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  function activeRecord(){
+    for(var i=0;i<state.records.length;i++){
+      if(state.records[i].status==='borrowing') return state.records[i];
+    }
+    return null;
+  }
+
+  function renderPoints(){
+    var grid = document.getElementById('pointGrid');
+    grid.innerHTML = '';
+    state.points.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'card';
+
+      var h = document.createElement('h3'); h.textContent = p.name;
+      var d = document.createElement('div'); d.className='desc'; d.textContent = p.desc;
+
+      var counts = document.createElement('div'); counts.className='counts';
+      var c1 = document.createElement('div'); c1.className='count';
+      c1.innerHTML = '<span class="num free">'+p.free+'</span><span class="lab">空闲</span>';
+      var c2 = document.createElement('div'); c2.className='count';
+      c2.innerHTML = '<span class="num occ">'+p.total+'</span><span class="lab">总数</span>';
+      counts.appendChild(c1); counts.appendChild(c2);
+
+      var btnRow = document.createElement('div'); btnRow.className='btn-row';
+      var btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      var active = activeRecord();
+      if(active){ btn.disabled = true; btn.textContent = '归还后再借'; }
+      else if(p.free<=0){ btn.disabled = true; btn.textContent = '暂无空闲'; }
+      else { btn.textContent = '借用此车'; }
+      btn.addEventListener('click', function(){ borrow(p.id); });
+      btnRow.appendChild(btn);
+
+      card.appendChild(h); card.appendChild(d); card.appendChild(counts); card.appendChild(btnRow);
+      grid.appendChild(card);
+    });
+  }
+
+  function borrow(pointId){
+    if(activeRecord()){ toast('你已有正在借用的推车，请先归还'); return; }
+    var p = state.points.find(function(x){return x.id===pointId;});
+    if(!p || p.free<=0){ toast('该点位暂无空闲推车'); return; }
+    p.free--;
+    var seq = state.records.length + 1;
+    var cartNo = 'T-' + String(seq).padStart(2,'0');
+    state.records.unshift({
+      id: 'r'+Date.now(),
+      pointId: p.id,
+      pointName: p.name,
+      cartNo: cartNo,
+      startAt: Date.now(),
+      endAt: null,
+      status: 'borrowing'
+    });
+    save(); renderPoints(); renderRecords();
+    toast('已借用 ' + cartNo + '，请在使用后归还到指定还车点');
+  }
+
+  function renderRecords(){
+    var list = document.getElementById('recordList');
+    list.innerHTML = '';
+    if(state.records.length===0){
+      list.innerHTML = '<div class="empty">暂无借用记录，从上方还车点选一辆开始借用</div>';
+      return;
+    }
+    state.records.forEach(function(r){
+      var rec = document.createElement('div'); rec.className='record';
+
+      var top = document.createElement('div'); top.className='record-top';
+      var title = document.createElement('div'); title.className='record-title';
+      title.textContent = r.cartNo + ' · ' + r.pointName;
+      var badge = document.createElement('span');
+      if(r.status==='borrowing'){ badge.className='badge badge-borrowing'; badge.textContent='借用中'; }
+      else { badge.className='badge badge-returned'; badge.textContent='已归还'; }
+      top.appendChild(title); top.appendChild(badge);
+
+      var meta = document.createElement('div'); meta.className='meta';
+      var m1 = document.createElement('span'); m1.textContent='借出：' + fmtTime(r.startAt);
+      var m2 = document.createElement('span'); m2.textContent='归还：' + fmtTime(r.endAt);
+      meta.appendChild(m1); meta.appendChild(m2);
+
+      rec.appendChild(top); rec.appendChild(meta);
+
+      if(r.status==='borrowing'){
+        var row = document.createElement('div'); row.className='btn-row';
+        var sel = document.createElement('select');
+        state.points.forEach(function(p){
+          var opt = document.createElement('option');
+          opt.value = p.id; opt.textContent = p.name;
+          if(p.id===r.pointId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        var btn = document.createElement('button'); btn.className='btn btn-ghost'; btn.textContent='归还到该点';
+        btn.addEventListener('click', function(){ returnCart(r.id, sel.value); });
+        row.appendChild(sel); row.appendChild(btn);
+        rec.appendChild(row);
+      }
+      list.appendChild(rec);
+    });
+  }
+
+  function returnCart(recordId, pointId){
+    var r = state.records.find(function(x){return x.id===recordId;});
+    if(!r || r.status!=='borrowing') return;
+    var back = state.points.find(function(x){return x.id===pointId;});
+    if(back){ back.free = Math.min(back.total, back.free+1); }
+    r.status = 'returned';
+    r.endAt = Date.now();
+    r.returnPointName = back ? back.name : r.pointName;
+    save(); renderPoints(); renderRecords();
+    toast('已归还到 ' + (back?back.name:''));
+  }
+
+  renderPoints();
+  renderRecords();
+})();
+</script>
+</body>
+</html>
