@@ -73,7 +73,7 @@
 <nav>
   <div class="nav-inner">
     <div class="brand"><span class="brand-badge">推</span><span>校园共享推车</span></div>
-    <span class="nav-tag">快递点 ↔ 宿舍区 · 就近借还</span>
+    <span class="nav-tag">快递驿站 ↔ 1–14 号宿舍楼 · 就近借还</span>
   </div>
 </nav>
 
@@ -130,13 +130,13 @@
 
 <script>
 (function(){
-  var STORAGE_KEY = 'trolley_app_v1';
+  var STORAGE_KEY = 'trolley_app_v2';
 
-  var SEED = [
-    {id:'p1', name:'校园快递点（南门）', desc:'快递驿站门前取件区', total:6, free:4},
-    {id:'p2', name:'北区宿舍区',       desc:'北区宿舍楼下还车点', total:5, free:3},
-    {id:'p3', name:'西区生活区',       desc:'西区生活超市旁还车点', total:4, free:2}
-  ];
+  var SEED = [];
+  SEED.push({id:'p0', name:'快递驿站', desc:'驿站门前取件区还车点', large:7, small:14, total:21, free:21});
+  for(var i=1;i<=14;i++){
+    SEED.push({id:'d'+i, name:i+'号宿舍楼', desc:i+'号宿舍楼下还车点', large:7, small:14, total:21, free:21});
+  }
 
   function load(){
     try{
@@ -180,6 +180,7 @@
 
       var h = document.createElement('h3'); h.textContent = p.name;
       var d = document.createElement('div'); d.className='desc'; d.textContent = p.desc;
+      var size = document.createElement('div'); size.className='desc'; size.textContent = '大号 ' + p.large + ' 辆 · 小号 ' + p.small + ' 辆';
 
       var counts = document.createElement('div'); counts.className='counts';
       var c1 = document.createElement('div'); c1.className='count';
@@ -198,7 +199,7 @@
       btn.addEventListener('click', function(){ borrow(p.id); });
       btnRow.appendChild(btn);
 
-      card.appendChild(h); card.appendChild(d); card.appendChild(counts); card.appendChild(btnRow);
+      card.appendChild(h); card.appendChild(d); card.appendChild(size); card.appendChild(counts); card.appendChild(btnRow);
       grid.appendChild(card);
     });
   }
